@@ -3,12 +3,18 @@ from datetime import date
 from hashlib import sha256
 
 import httpx
+import pytest
 from prototypes.adaptive_assessment.live.pricing import (
     REVIEWED_PRICE_20261112,
     REVIEWED_PRICE_20261119,
+    REVIEWED_PRICE_20261125,
+    REVIEWED_PRICE_20261202,
+    current_price,
 )
 from prototypes.qwen_execution import code_fingerprint
 from scripts.edu_qwen_live_preflight import inspect_environment
+
+from app.ai.edu.discovery.models import AgentError
 
 TODAY = date(2026, 11, 20)
 ENDPOINT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
@@ -88,6 +94,18 @@ def test_old_price_is_stale_and_approval_fingerprint_cannot_extend_it(tmp_path):
     (tmp_path / "campaign.json").write_text(json.dumps(live), encoding="utf-8")
     result = inspect_environment(env, today=TODAY)
     assert result["checks"]["campaign_approval"]["status"] == "stale_authorization_or_price"
+
+
+def test_price_snapshot_20261202_is_current_and_older_window_is_not_extended():
+    assert REVIEWED_PRICE_20261125.valid_until == "2026-12-02"
+    assert REVIEWED_PRICE_20261202.price_id == "qwen3.8-flash-beijing-2026-12-02-v1"
+    assert REVIEWED_PRICE_20261202.checked_on == "2026-12-02"
+    assert REVIEWED_PRICE_20261202.valid_until == "2026-12-09"
+    assert REVIEWED_PRICE_20261202.fingerprint != REVIEWED_PRICE_20261125.fingerprint
+    assert current_price(date(2026, 12, 2)) == REVIEWED_PRICE_20261202
+    REVIEWED_PRICE_20261202.check("qwen3.8-flash", ENDPOINT, date(2026, 12, 9))
+    with pytest.raises(AgentError):
+        REVIEWED_PRICE_20261202.check("qwen3.8-flash", ENDPOINT, date(2026, 12, 10))
 
 
 def test_wrong_region_low_budget_used_approval_and_missing_key_are_distinct(tmp_path):

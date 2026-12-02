@@ -83,6 +83,15 @@ REVIEWED_PRICE_20261125 = Price(
     valid_until="2026-12-02",
 )
 
+# Official Beijing list price rechecked 2026-12-02: input 0.8 / output 2.7 / cache hit 0.1 CNY
+# per million tokens (help.aliyun.com/zh/model-studio/qwen3-8-flash, page updated 2026-11-20).
+# New identity keeps the 11-25 approval from being extended past its own expiry.
+REVIEWED_PRICE_20261202 = Price(
+    price_id="qwen3.8-flash-beijing-2026-12-02-v1",
+    checked_on="2026-12-02",
+    valid_until="2026-12-09",
+)
+
 
 # Every reviewed snapshot stays registered: older approvals still resolve, with their old expiry.
 _REGISTRY = (
@@ -91,6 +100,7 @@ _REGISTRY = (
     REVIEWED_PRICE_20261112,
     REVIEWED_PRICE_20261119,
     REVIEWED_PRICE_20261125,
+    REVIEWED_PRICE_20261202,
 )
 
 
